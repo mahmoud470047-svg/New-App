@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>وقتي</title>
+<meta name="claude:search" content="تطبيق وقت بالعربي: ساعة عالمية بنظام 12 و24، منبه، جداول دراسة وعمل بعلامة إنجاز، وشاشة ساعة كبيرة للمذاكرة بألوان وأشكال متعددة.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Orbitron:wght@700&family=Pacifico&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef4f3;--card:#fff;--ink:#142b2e;--mute:#587174;--acc:#0f7c74;--line:#d3e2e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1d20;--card:#16292d;--ink:#e6f1f0;--mute:#9ab3b5;--acc:#4fc3b5;--line:#27434a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1d20;--card:#16292d;--ink:#e6f1f0;--mute:#9ab3b5;--acc:#4fc3b5;--line:#27434a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,sans-serif}
+main{max-width:520px;margin:auto;padding:16px 16px 90px}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;border-radius:0;background:none;padding:14px 2px}
+nav .on,.chips .on{color:var(--acc);font-weight:700;box-shadow:inset 0 -3px var(--acc)}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0}
+.big{font-size:3.2rem;font-weight:700;text-align:center;margin:16px 0 0;direction:ltr}
+.sub{text-align:center;color:var(--mute);margin:0 0 16px}
+.row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row span{flex:1;overflow-wrap:anywhere}
+.row b{direction:ltr;font-size:1.3rem}
+.add{display:flex;gap:8px;margin-top:14px}.add>:first-child{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.done span{text-decoration:line-through;color:var(--mute)}
+.check{width:32px;height:32px;padding:0;border-radius:50%}
+.done .check{background:var(--acc);color:var(--card)}
+section{display:none}section.on{display:block}
+#full{position:fixed;inset:0;z-index:5;background:#000;color:#fff;display:none;align-items:center;justify-content:center}
+#full.on{display:flex}
+#stage{width:100vw;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;flex-shrink:0}
+@media(orientation:portrait){#stage{width:100vh;height:100vw;transform:rotate(90deg)}}
+#face{direction:ltr;line-height:1.1;text-align:center}
+#face svg{width:min(70vh,70vw);height:min(70vh,70vw)}
+#tools{position:absolute;bottom:16px;visibility:hidden;display:flex;gap:8px;align-items:center}
+#full.show #tools{visibility:visible}
+#tools>*{background:#1c1c1c;color:#fff;border-color:#444}
+#ring{position:fixed;inset:0;z-index:9;background:var(--acc);color:var(--card);display:none;flex-direction:column;align-items:center;justify-content:center;font-size:2rem}
+</style>
+</head>
+<body>
+<main>
+<section id="clock" class="on">
+<p class="big" id="now"></p><p class="sub" id="date"></p>
+<div class="chips"><button id="fmt"></button></div>
+<div id="cities"></div>
+<div class="add"><select id="city"></select><button id="addCity">أضف مدينة</button></div>
+</section>
+<section id="alarm">
+<h2>المنبه</h2><p>المنبه بيرن طول ما الصفحة مفتوحة قدامك بس.</p>
+<div class="add"><input type="time" id="atime" aria-label="وقت المنبه"><button id="addAlarm">أضف منبه</button></div>
+<div id="alarms"></div>
+</section>
+<section id="plan">
+<div class="chips" id="types"></div><div class="chips" id="days"></div>
+<p class="sub" id="progress"></p><div id="tasks"></div>
+<div class="add"><input id="task" placeholder="اكتب المهمة" aria-label="المهمة"><button id="addTask">أضف</button></div>
+</section>
+</main>
+<nav><button data-t="clock" class="on">الساعة</button><button data-t="alarm">المنبه</button><button data-t="plan">الجداول</button><button id="openFull">شاشة الساعة</button></nav>
+<div id="full"><div id="stage"><div id="face"></div>
+<div id="tools">
+<select id="shape" aria-label="شكل الساعة"><option value="digital">رقمية</option><option value="stack">فوق بعض</option><option value="cards">كروت</option><option value="analog">عقارب</option><option value="neon">نيون</option><option value="outline">مفرغة</option></select>
+<select id="font" aria-label="شكل الأرقام"><option>Orbitron</option><option>Bebas Neue</option><option>Pacifico</option><option>Tajawal</option></select>
+<input type="color" id="color" aria-label="لون الأرقام">
+<button id="close">خروج</button></div></div></div>
+<div id="ring">وقت المنبه<button id="stop">إيقاف</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const CITIES={"Africa/Cairo":"القاهرة","Asia/Riyadh":"الرياض","Asia/Dubai":"دبي","Europe/London":"لندن","Europe/Paris":"باريس","America/New_York":"نيويورك","America/Los_Angeles":"لوس أنجلوس","Asia/Tokyo":"طوكيو","Australia/Sydney":"سيدني"};
+const DAYS=["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
+let S={h12:true,cities:["Asia/Riyadh","Europe/London"],alarms:[],tasks:[],shape:"digital",font:"Orbitron",color:"#4fc3b5"};
+try{Object.assign(S,JSON.parse(localStorage.getItem("waqti")))}catch(e){}
+const save=()=>{try{localStorage.setItem("waqti",JSON.stringify(S))}catch(e){}};
+let zone=decodeURIComponent(location.hash.slice(1));if(!CITIES[zone])zone="";
+let type="دراسة",day=(new Date().getDay()+1)%7,ctx,timer,lock,fired="";
+const time=(d,tz,sec)=>d.toLocaleTimeString("en-US",{timeZone:tz,hour12:S.h12,hour:"2-digit",minute:"2-digit",second:sec?"2-digit":undefined});
+function el(tag,text,fn){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(fn)e.onclick=fn;return e}
+function row(box,kids,cls){const r=el("div");r.className="row "+(cls||"");r.append(...kids);box.append(r)}
+function del(list,item){return el("button","حذف",()=>{list.splice(list.indexOf(item),1);save();draw()})}
+function chips(id,items,cur,pick){$(id).replaceChildren(...items.map((n,i)=>{const b=el("button",n,()=>{pick(n,i);draw()});if(n===cur)b.className="on";return b}))}
+function draw(){
+$("fmt").textContent=S.h12?"نظام 12 ساعة":"نظام 24 ساعة";
+$("alarms").replaceChildren();
+S.alarms.forEach(a=>{const t=el("b",a.t),s=el("span");s.append(t);row($("alarms"),[s,el("button",a.on?"شغال":"متوقف",()=>{a.on=!a.on;save();draw()}),del(S.alarms,a)])});
+chips("types",["دراسة","عمل"],type,n=>type=n);
+chips("days",DAYS,DAYS[day],(n,i)=>day=i);
+const list=S.tasks.filter(t=>t.type===type&&t.day===day);
+$("progress").textContent=list.length?`خلصت ${list.filter(t=>t.done).length} من ${list.length}`:"لسه مفيش مهام لليوم ده، ضيف أول مهمة.";
+$("tasks").replaceChildren();
+list.forEach(t=>{const flip=()=>{t.done=!t.done;save();draw()};const c=el("button",t.done?"✓":"",flip);c.className="check";c.setAttribute("aria-label","تم الإنجاز");row($("tasks"),[c,el("span",t.name,flip),del(S.tasks,t)],t.done?"done":"")});
+tick()}
+function face(d){
+if(zone)d=new Date(d.toLocaleString("en-US",{timeZone:zone}));
+const f=$("face");f.title=CITIES[zone]||"";f.style.textShadow=S.shape==="neon"?"0 0 .08em,0 0 .25em":"none";f.style.webkitTextStroke=S.shape==="outline"?"2px "+S.color:"0";f.style.color=S.shape==="outline"?"transparent":S.color;f.style.fontFamily=`'${S.font}',sans-serif`;
+const [t,ap]=time(d,undefined,false).split(" "),[h,m]=t.split(":");
+if(S.shape==="analog"){const hand=(deg,len,w)=>`<line x1="50" y1="50" x2="50" y2="${50-len}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" transform="rotate(${deg} 50 50)"/>`;
+let marks="";for(let i=1;i<=12;i++){const a=i*Math.PI/6;marks+=`<text x="${50+39*Math.sin(a)}" y="${53-39*Math.cos(a)}" text-anchor="middle" font-size="8" fill="currentColor">${i}</text>`}
+f.innerHTML=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="none" stroke="currentColor"/>${marks}${hand(d.getHours()*30+d.getMinutes()/2,22,3)}${hand(d.getMinutes()*6,32,2)}${hand(d.getSeconds()*6,36,.6)}</svg>`;return}
+const card=x=>`<span style="display:inline-block;border:3px solid;border-radius:.15em;padding:0 .15em;margin:0 .05em">${x}</span>`;
+f.style.fontSize=S.shape==="stack"?"30vmin":"min(26vmin,22vmax)";
+f.innerHTML=(S.shape==="stack"?`${h}<br>${m}`:S.shape==="cards"?card(h)+card(m):`${h}:${m}`)+`<div style="font-size:.2em;color:${S.color};-webkit-text-stroke:0">${ap||""} ${CITIES[zone]||""}</div>`}
+function tick(){
+const d=new Date(),tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+$("now").textContent=time(d,undefined,true);
+$("date").textContent=d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"})+" — توقيتك: "+(CITIES[tz]||tz);
+const key=S.h12+S.cities.join()+d.getMinutes();if($("cities").dataset.k!==key){$("cities").dataset.k=key;$("cities").replaceChildren();
+S.cities.forEach(z=>row($("cities"),[el("span",CITIES[z]),el("b",time(d,z)),el("button","اختصار",()=>{location.hash=z;location.reload()}),del(S.cities,z)]));}
+if($("full").classList.contains("on"))face(d);
+const hm=d.toTimeString().slice(0,5);
+if(fired!==hm&&S.alarms.some(a=>a.on&&a.t===hm)){fired=hm;$("ring").style.display="flex";beep();timer=setInterval(beep,1000)}}
+function beep(){if(!ctx)return;const o=ctx.createOscillator();o.frequency.value=880;o.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.4)}
+document.addEventListener("click",()=>{try{ctx=ctx||new AudioContext();ctx.resume()}catch(e){}});
+document.querySelectorAll("nav [data-t]").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav [data-t],section").forEach(x=>x.classList.remove("on"));b.classList.add("on");$(b.dataset.t).classList.add("on")});
+$("city").append(...Object.entries(CITIES).map(([v,n])=>new Option(n,v)));
+$("fmt").onclick=()=>{S.h12=!S.h12;save();draw()};
+$("addCity").onclick=()=>{const z=$("city").value;if(!S.cities.includes(z))S.cities.push(z);save();draw()};
+$("addAlarm").onclick=()=>{const t=$("atime").value;if(t){S.alarms.push({t,on:true});save();draw()}};
+$("addTask").onclick=()=>{const name=$("task").value.trim();if(name){S.tasks.push({name,type,day,done:false});$("task").value="";save();draw()}};
+$("task").onkeydown=e=>{if(e.key==="Enter")$("addTask").click()};
+$("stop").onclick=()=>{clearInterval(timer);$("ring").style.display="none"};
+["shape","font","color"].forEach(k=>{$(k).value=S[k];$(k).oninput=()=>{S[k]=$(k).value;save();tick()}});
+$("openFull").onclick=async()=>{$("full").classList.add("on");tick();try{lock=await navigator.wakeLock.request("screen")}catch(e){}};
+$("close").onclick=()=>{zone="";history.replaceState(null,"",location.pathname);document.title="وقتي";$("full").classList.remove("on");try{lock.release()}catch(e){}};
+let hide;const show=()=>{$("full").classList.add("show");clearTimeout(hide);hide=setTimeout(()=>$("full").classList.remove("show"),4000)};
+["click","input","change"].forEach(ev=>$("full").addEventListener(ev,show));
+$("close").addEventListener("click",e=>{e.stopPropagation();clearTimeout(hide);$("full").classList.remove("show")});
+draw();setInterval(tick,1000);
+if(zone){document.title=CITIES[zone];$("openFull").click();const n=el("button","للاختصار: من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية»",()=>n.remove());n.style.cssText="position:fixed;bottom:12px;inset-inline:12px;z-index:6";$("full").append(n);setTimeout(()=>n.remove(),4000)}
+</script>
+</body>
+</html>
